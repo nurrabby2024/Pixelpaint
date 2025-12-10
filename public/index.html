@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PixelPaint</title>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="PixelPaint" />
+  <meta property="og:description" content="PixelPaint is a micro drawing pad: tap pixels on a tiny grid, pick a color, clear, and export your art as an image." />
+  <meta property="og:image" content="https://pixelpaint-miniapp.vercel.app/assets/hero.png" />
+  <meta property="og:url" content="https://pixelpaint-miniapp.vercel.app/" />
+  <meta property="og:type" content="website" />
+
+  <!-- Farcaster Mini App embed -->
+  <meta
+    name="fc:miniapp"
+    content='{
+      "version":"1",
+      "imageUrl":"https://pixelpaint-miniapp.vercel.app/assets/embed-3x2.png",
+      "button":{
+        "title":"PixelPaint",
+        "action":{
+          "type":"launch_frame",
+          "name":"PixelPaint",
+          "url":"https://pixelpaint-miniapp.vercel.app/",
+          "splashImageUrl":"https://pixelpaint-miniapp.vercel.app/assets/splash.png",
+          "splashBackgroundColor":"#020617"
+        }
+      }
+    }'
+  />
+
+  <!-- Backward-compatible Frame meta -->
+  <meta
+    name="fc:frame"
+    content='{
+      "version":"1",
+      "imageUrl":"https://pixelpaint-miniapp.vercel.app/assets/embed-3x2.png",
+      "button":{
+        "title":"PixelPaint",
+        "action":{
+          "type":"launch_frame",
+          "name":"PixelPaint",
+          "url":"https://pixelpaint-miniapp.vercel.app/",
+          "splashImageUrl":"https://pixelpaint-miniapp.vercel.app/assets/splash.png",
+          "splashBackgroundColor":"#020617"
+        }
+      }
+    }'
+  />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #020617, #020617 55%, #000000 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 24px;
+      padding: 18px 16px 14px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 620px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .env-pill {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #9ca3af;
+    }
+    .subtitle {
+      font-size: 0.82rem;
+      color: #9ca3af;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .color-picker-wrap label {
+      font-size: 0.76rem;
+      color: #9ca3af;
+    }
+    input[type="color"] {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid #111827;
+      background: #020617;
+    }
+    .grid-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+    .pixel-grid {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 1px;
+      background: #020617;
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+    }
+    .pixel {
+      background: #020617;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.04s linear;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .ctrl-btn {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      padding: 8px 0;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
+      color: #020617;
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.55);
+    }
+    .ctrl-btn.secondary {
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+    .ctrl-btn.danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+    .stats-row {
+      font-size: 0.76rem;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(55, 65, 81, 0.8);
+    }
+    .stats-row strong {
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header>
+      <div class="header-row">
+        <div class="title">PixelPaint</div>
+        <div class="env-pill" id="env-label">web</div>
+      </div>
+      <p class="subtitle">Tiny pixel art in the palm of your hand.</p>
+    </header>
+
+    <section class="top-row">
+      <div class="color-picker-wrap">
+        <label for="color-input">Color</label>
+        <input type="color" id="color-input" value="#22c55e" />
+      </div>
+      <span id="painted-label">0 pixels painted</span>
+    </section>
+
+    <section class="grid-shell">
+      <div class="pixel-grid" id="pixel-grid"></div>
+    </section>
+
+    <section class="controls">
+      <button class="ctrl-btn secondary" id="toggle-eraser-btn">Eraser off</button>
+      <button class="ctrl-btn danger" id="clear-btn">Clear</button>
+      <button class="ctrl-btn primary" id="export-btn">Export</button>
+    </section>
+
+    <footer class="stats-row">
+      <span id="mode-label">Mode: Paint</span>
+      <span id="size-label">Grid: 16 × 16</span>
+    </footer>
+  </main>
+
+  <script src="/pixelpaint-ui.js"></script>
+  <script type="module" src="/script.js"></script>
+</body>
+</html>
