@@ -1,0 +1,32 @@
+{
+  "accountAssociation": {
+    "header": "TODO_REPLACE_WITH_BASE64_HEADER",
+    "payload": "TODO_REPLACE_WITH_BASE64_PAYLOAD",
+    "signature": "TODO_REPLACE_WITH_BASE64_SIGNATURE"
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "PixelPaint",
+    "homeUrl": "https://pixelpaint-miniapp.vercel.app/",
+    "iconUrl": "https://pixelpaint-miniapp.vercel.app/assets/icon.png",
+    "splashImageUrl": "https://pixelpaint-miniapp.vercel.app/assets/splash.png",
+    "splashBackgroundColor": "#020617",
+    "subtitle": "Tiny pixel art in the palm of your hand.",
+    "description": "PixelPaint is a micro drawing pad: tap pixels on a tiny grid, pick a color, clear, and export your art as an image.",
+    "primaryCategory": "games",
+    "tags": [
+      "drawing",
+      "pixels",
+      "art"
+    ],
+    "heroImageUrl": "https://pixelpaint-miniapp.vercel.app/assets/hero.png",
+    "tagline": "Tiny pixel art in the palm of your hand.",
+    "ogTitle": "PixelPaint",
+    "ogDescription": "PixelPaint is a micro drawing pad: tap pixels on a tiny grid, pick a color, clear, and export your art as an image.",
+    "ogImageUrl": "https://pixelpaint-miniapp.vercel.app/assets/hero.png",
+    "screenshotUrls": [
+      "https://pixelpaint-miniapp.vercel.app/assets/screenshot-1.png"
+    ],
+    "noindex": true
+  }
+}
